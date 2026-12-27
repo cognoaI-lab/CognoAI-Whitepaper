@@ -1,0 +1,52 @@
+COGNO LOGO - PORTABLE SPEC v1
+Renderable by any human or AI. No dependency on Qt, Python, PIL, or any library;
+no dependency on this file's original source code.
+
+--------------------------------------------------------------------------
+[bitmap]  THE PRIMARY SOURCE. Draw this and the logo is exact.
+--------------------------------------------------------------------------
+8 columns (x = 1..8, left to right) x 8 rows (y = 8 at top .. y = 1 at bottom)
+Each character is one cell. '.' = leave empty (background).
+
+      x1  x2  x3  x4  x5  x6  x7  x8
+ y8    .   .   .   .   .   .   .   .
+ y7    .   .   .   B   B   .   .   .
+ y6    .   .   B   G   G   R   .   .
+ y5    .   B   G   .   .   .   .   .
+ y4    .   B   G   .   .   .   .   .
+ y3    .   .   B   G   G   R   .   .
+ y2    .   .   .   B   B   .   .   .
+ y1    .   .   .   .   .   .   .   .
+
+Screen placement: column j (0-based from left) -> px = j * cell
+                  row    i (0-based from top)  -> py = i * cell
+
+--------------------------------------------------------------------------
+[render]
+--------------------------------------------------------------------------
+cell   = 40 px            block = 39 px   (1 px gap between blocks)
+palette: R = #FF0000   G = #00FF00   B = #0000FF
+background = #000000 (opaque) or transparent - both are canonical
+canvas: any square; 320 px is the 1x reference. Scale by INTEGER factors only
+        (2x 4x 8x with nearest-neighbour) or edges turn soft.
+
+--------------------------------------------------------------------------
+[source]  DERIVATION RECORD. Optional. Kept to prove the bitmap, not to draw it.
+--------------------------------------------------------------------------
+base   = (6,3) (5,3) (4,3) (3,4) (4,2) (5,2) (3,3) (2,4)
+mirror : (x, y) -> (x, 9 - y)          vertical mirror, 8 points -> 16 cells
+order  : for each base point emit (x, y) then (x, 9 - y)
+colour : cell[0:2] = R,  cell[2:8] = G,  cell[8:16] = B
+flip   : screen_y = (8 - y) * cell      (grid y grows upward)
+The bitmap above already has this flip applied: y8 row is printed first.
+
+--------------------------------------------------------------------------
+[checksum]  Independent verification, recompute before trusting a render.
+--------------------------------------------------------------------------
+cells   = 16      (R 2 / G 6 / B 8)
+bbox    = x 2..6, y 2..7        (columns 7-8 and rows 1,8 empty)
+symmetry = exact vertical mirror about the axis between y4 and y5
+sha256 of the 320x320 opaque RGBA render:
+         2b84e636a326982a4ea2adaf9ffac812e19e70cbfcdb2b80436f27ef7329646c
+The hash VERIFIES only; it never reproduces. If a render's hash differs,
+trust [bitmap], not the hash, and re-check the render parameters.
